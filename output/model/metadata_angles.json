@@ -1,0 +1,33 @@
+{
+  "classes": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "I",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "S",
+    "T",
+    "U",
+    "V",
+    "W",
+    "X",
+    "Z"
+  ],
+  "feature_count": 77,
+  "landmark_count": 21,
+  "feature_type": "wrist-relative normalized coordinates + joint angles",
+  "test_accuracy": 0.6415094339622641,
+  "macro_f1": 0.620394701916441,
+  "random_state": 42
+}

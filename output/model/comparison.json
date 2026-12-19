@@ -1,0 +1,12 @@
+{
+  "coordinates": {
+    "accuracy": 0.660377358490566,
+    "macro_f1": 0.6286778438952352,
+    "feature_count": 63
+  },
+  "coordinates_angles": {
+    "accuracy": 0.6415094339622641,
+    "macro_f1": 0.620394701916441,
+    "feature_count": 77
+  }
+}

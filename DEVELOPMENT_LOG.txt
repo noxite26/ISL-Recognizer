@@ -1,0 +1,66 @@
+2026-12-19 | Phase 3 Webcam Usability & Evaluation Update
+- Enforced two-hand-only active recognition workflow in scripts/webcam_evaluation.py (single-hand files preserved untouched).
+- Replaced direct A-Z keypress recording with an unambiguous on-screen clickable A-Z selector bar (plus [/] keys to cycle and SPACE/ENTER to record).
+- Added toggleable ISLRTC ISL Alphabet Reference window (R key) backed by references/ISLRTC_English_Alphabet_ref.png (rendered from references/ISLRTC_English_Alphabet.pdf).
+- Documented D vs Q investigation in reports/model_benchmark/D_Q_INVESTIGATION.md (0 offline D/Q confusions; live confusion attributed to webcam hand orientation/occlusion).
+2026-12-19 | Phase 5 Webcam Evaluation Analysis Workflow
+- Verified scripts/webcam_evaluation.py CSV schema includes all required fields (timestamp, actual_label, raw_pred, raw_conf, stabilized_pred, hands_detected, fps, raw_correct, stabilized_correct).
+- Created scripts/analyze_webcam_evaluation.py to generate WEBCAM_ANALYSIS_REPORT.md, per_letter_metrics.csv, and webcam_confusion_matrix.csv under reports/webcam_evaluation/.
+- Added synthetic-data tests covering missing predictions, zero-hand detections, and D/Q confusion.
+2026-12-19 | Webcam Evaluation Readiness Indicator & Instructions
+- Updated scripts/webcam_evaluation.py with get_readiness_status() displaying NO HANDS DETECTED - WILL LOG AS FAILED (red), READY (green), STABILIZING... (amber), and STABLE (green).
+- Updated on-screen prompt to "Hold sign steady -> SPACE / ENTER to record".
+- Preserved exact current-frame SPACE/ENTER CSV recording (including zero-hand attempts) and existing CSV schema.
+- Tested all 4 readiness states via scripts.webcam_evaluation.get_readiness_status (PASSED).
+2026-12-19 | 3-Second Delayed Automatic Capture in Webcam Evaluation
+- Added CountdownCapture (3.0s) to scripts/webcam_evaluation.py: SPACE/ENTER starts a 3-second countdown, ESC cancels an active countdown, and repeated SPACE/ENTER presses are ignored while active.
+- Displays prominent "CAPTURING IN 3/2/1..." overlay and "CAPTURED <LETTER>!" confirmation banner.
+- Automatically records the current frame's existing evaluation fields (including zero-hand attempts) when the countdown completes, preserving the CSV schema.
+- Tested CountdownCapture initiation, overlap prevention, completion, and cancellation (All CountdownCapture tests PASSED).
+2026-12-24 | Read-Only ISL Dataset Provenance & Compatibility Audit
+- Created reports/dataset_audit/ISL_DATASET_PROVENANCE_AUDIT.md (read-only audit; no datasets, models, or code modified).
+- Verdict for both data/ISL_Dataset/ and data/External_Alphabet/Training/: UNVERIFIED (no source URLs/Kaggle metadata in repo; requires manual visual verification against references/ISLRTC_English_Alphabet.pdf).
+2026-12-24 | Read-Only Webcam Model Diagnostic Audit
+- Created reports/model_benchmark/WEBCAM_MODEL_DIAGNOSTIC_REPORT.md (read-only audit; no models, datasets, or code modified).
+- Analyzed output/webcam_evaluation/webcam_eval_samples.csv (76 rows: 21.05% overall, 34.04% on 47 detected-hand samples; 29 zero-hand, 29 one-hand, 18 two-hand).
+2026-12-24 | Read-Only Webcam Hand Detection & Session 2 Analysis
+- Created reports/model_benchmark/WEBCAM_HAND_DETECTION_ANALYSIS.md (read-only analysis; no code, models, or data modified).
+- Separated Session 1 (31 rows, 12:20:55-12:39:09) from Session 2 (45 rows, 12:50:36-13:03:40, 33.33% raw accuracy).
+- Documented per-letter breakdown, 1-hand (29.63%) vs 2-hand (38.89%) accuracy, and low-sample (<5) flags for all 26 letters.
+2026-12-24 | Read-Only ISLRTC Reference & Webcam Alignment Audit
+- Created reports/model_benchmark/ISL_REFERENCE_AND_WEBCAM_ALIGNMENT.md (read-only audit; no code, models, or data modified).
+- Verified ISLRTC_English_Alphabet_ref.png hand counts (6 one-hand: C,I,L,O,U,V; 20 two-hand) and confirmed webcam_evaluation.py uses mirrored display + unmirrored inference + left-to-right wrist sorting.
+2026-12-25 | Controlled 5-Letter Diagnostic Mode in Webcam Evaluation
+- Added --controlled mode to scripts/webcam_evaluation.py via ControlledExperiment (letters A-E, 10 samples/letter, ISLRTC expected hand counts: C=1; A,B,D,E=2).
+- Enforces hand-count validation before starting the 3s countdown, displays progress (e.g. "A: 3/10 (Need 2h)"), and auto-advances after 10 captures.
+- Logs controlled samples to output/webcam_evaluation/controlled_5letter_eval.csv (preserving webcam_eval_samples.csv and normal mode untouched).
+- Tested ControlledExperiment hand-count validation, sample counting, progression, completion, cancellation, and CSV separation (PASSED).
+2026-12-25 | Read-Only Controlled D vs Q Investigation
+- Created reports/model_benchmark/CONTROLLED_DQ_INVESTIGATION.md (read-only; no code, models, or data modified).
+- Inspected output/webcam_evaluation/controlled_5letter_eval.csv (56 rows: B/C/E 10/10, A 10/16, D 0/10 all predicted Q with conf 0.1451..0.1738).
+2026-12-25 | D vs Q Diagnostic Capture Mode (--dq-diagnostic)
+- Added --dq-diagnostic mode to scripts/webcam_evaluation.py (DQDiagnosticExperiment: D and Q, 10 samples each, 2-hand check).
+- Logs 134 columns (timestamp, actual_label, raw_pred, raw_conf, hands_detected, snapshot_file, f0..f127) to output/dq_diagnostic/dq_diagnostic_samples.csv and matching unmirrored frame to output/dq_diagnostic/snapshots/.
+- Preserved normal and --controlled modes untouched.
+- Tested DQDiagnosticExperiment progression, hand-count validation, and 134-col schema (PASSED).
+2026-12-25 | Read-Only Live D vs Q Feature Comparison
+- Created reports/model_benchmark/DQ_LIVE_FEATURE_COMPARISON.md (read-only; no code, models, or data modified).
+- Compared 20 live D/Q 128-d vectors against clean_landmarks.csv training features: live D 1-NN = E (9/10), Q (1/10), mean dist 1.8008; live Q 1-NN = R (9/10), P (1/10), mean dist 1.4258.
+2026-12-25 | Final Working Prototype: Continuous Real-Time ISL Recognizer
+- Created scripts/isl_recognizer_app.py using output/benchmark_clean/random_forest_clean_benchmark.joblib and the exact 128-d two-hand MediaPipe pipeline.
+- Implemented PredictionStabilizer (rolling history=8, min_votes=4, conf_threshold=0.35, no_hand_clear_frames=5) with Recognising / Stabilising / Uncertain / No hands states and CameraController (S to start/stop, R for ISLRTC reference, C to clear, Q/ESC to quit).
+- Preserved scripts/webcam_evaluation.py (normal, --controlled, --dq-diagnostic) and all existing models/CSVs untouched.
+- Updated README.md with launch command and controls.
+- Automated PredictionStabilizer tests (no-hand, uncertain, stabilising, recognising, letter switching, stale-prediction clearing) PASSED. Physical webcam FPS/accuracy testing pending user execution.
+2026-12-25 | Read-Only Real-Time Prototype Failure Audit
+- Created reports/model_benchmark/REALTIME_PROTOTYPE_FAILURE_AUDIT.md (read-only; no code, models, or data modified).
+- Cross-tabulated the 13 failing letters against classification_report.json (0.9823..1.0000 F1) and Session 2 webcam_eval_samples.csv (15/21 attempts had raw_conf < 0.35).
+- Explained 15 FPS vs 43 ms (43 ms excludes cam.read() hardware wait + waitKey(1)).
+2026-12-25 | Read-Only Live Recognition Error Audit (--conf-threshold 0.0)
+- Created reports/model_benchmark/LIVE_RECOGNITION_ERROR_AUDIT.md (read-only; no code, models, or data modified).
+- Confirmed exact 128-d pipeline and model parity in scripts/isl_recognizer_app.py; attributed live swaps (D->E/Q, P<->Q, M/N->W, etc.) to signer/camera-angle domain shift and potential 1-hand occlusion on 2-hand signs.
+2026-12-25 | 12-Letter Live Error Diagnostic Mode (--diagnostic)
+- Added --diagnostic mode to scripts/isl_recognizer_app.py (LiveErrorDiagnostic: D, G, H, K, M, N, P, Q, T, V, W, Y; 10 valid captures/letter).
+- Logs 142 columns (timestamp, actual_label, hands_detected, expected_hands, unexpected_hand_flag, raw_pred, raw_conf, top1..top3 preds/probs, snapshot_file, f0..f127) to output/live_error_diagnostic/live_error_diagnostic_samples.csv and unmirrored snapshots to output/live_error_diagnostic/snapshots/.
+- Preserved normal mode and scripts/webcam_evaluation.py modes untouched.
+- Tested LiveErrorDiagnostic progression, unexpected hand-count retry handling, and schema (PASSED).

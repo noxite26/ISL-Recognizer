@@ -105,12 +105,34 @@ data/
   python scripts/train_model.py
   ```
 
-### 3. Live Webcam Inference
-- **Two-hand inference:**
+### 3. Launch the Continuous ISL Recognizer (Final Prototype)
+```bash
+python scripts/isl_recognizer_app.py
+```
+- **Controls:**
+  - `S`: Start / Stop camera
+  - `R`: Toggle ISLRTC ISL Alphabet Reference window
+  - `C`: Clear current prediction history
+  - `Q` or `ESC`: Quit
+- **Configurable smoothing flags:** `--history-size` (default `8`), `--min-votes` (default `4`), `--conf-threshold` (default `0.35`), `--no-hand-clear` (default `5`).
+- **12-letter live error diagnostic mode** (`D, G, H, K, M, N, P, Q, T, V, W, Y` — 10 valid/letter, logs top-3 probs + 128 features + unmirrored snapshot):
+  ```bash
+  python scripts/isl_recognizer_app.py --diagnostic
+  ```
+
+### 4. Evaluation & Diagnostic Tools
+- **Two-hand webcam evaluation:**
+  ```bash
+  python scripts/webcam_evaluation.py --stabilize
+  ```
+  - **Controls:** Click any `A`–`Z` button (or press `[` / `]`) to select the ground-truth letter, press `SPACE` or `ENTER` to start a 3-second capture, press `R` to toggle the ISLRTC ISL Alphabet Reference window, and press `Q` or `ESC` to quit.
+- **Controlled 5-letter diagnostic (`A`–`E`):** `python scripts/webcam_evaluation.py --controlled --stabilize`
+- **D vs Q diagnostic capture:** `python scripts/webcam_evaluation.py --dq-diagnostic`
+- **Two-hand live test:**
   ```bash
   python scripts/live_test_two_hand.py
   ```
-- **Single-hand inference:**
+- **Analyze collected webcam evaluation samples:**
   ```bash
-  python scripts/live_test.py
+  python scripts/analyze_webcam_evaluation.py
   ```

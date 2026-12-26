@@ -1,0 +1,17 @@
+{
+  "accuracy": 0.993341053850608,
+  "macro_precision": 0.9929841197046917,
+  "macro_recall": 0.9930204358953142,
+  "macro_f1": 0.9929540219834784,
+  "weighted_f1": 0.9933486268440918,
+  "one_hand_test_accuracy": 0.9873417721518988,
+  "one_hand_test_count": 1501,
+  "two_hand_test_accuracy": 0.9979518689196109,
+  "two_hand_test_count": 1953,
+  "effective_train_samples": 13216,
+  "effective_test_samples": 3454,
+  "failed_detections_total": 1384,
+  "failed_detections_train": 1110,
+  "failed_detections_test": 274,
+  "dhash_group_overlap": 0
+}

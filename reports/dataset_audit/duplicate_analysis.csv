@@ -1,0 +1,4 @@
+dataset,exact_duplicate_groups,exact_duplicate_extra_files,exact_cross_class_groups,dhash_identical_groups,dhash_identical_extra_files,dhash_cross_class_groups
+External_Alphabet,141,144,0,2640,8962,0
+ISL_Dataset,16,16,8,17,17,8
+External_Numbers,0,0,0,1,1,1
